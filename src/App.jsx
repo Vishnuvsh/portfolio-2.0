@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   motion,
   AnimatePresence,
+  MotionConfig,
   useScroll,
   useSpring,
   useTransform,
@@ -32,16 +33,12 @@ import {
   X,
   ArrowUp,
   ExternalLink,
-  ArrowUpRight,
   Layers,
   Zap,
   Loader,
   ChevronDown,
-  Smartphone,
-  Laptop,
   Database,
   Server,
-  ShieldCheck,
   Activity,
 } from 'lucide-react';
 import gsap from 'gsap';
@@ -431,41 +428,30 @@ const ARCHITECTURE_TIERS = [
 // =====================================================================
 function FloatingParticles() {
   const [particles] = useState(() =>
-    Array.from({ length: typeof window !== 'undefined' && window.innerWidth < 768 ? 8 : 18 }).map((_, i) => ({
+    Array.from({ length: typeof window !== 'undefined' && window.innerWidth < 768 ? 5 : 10 }).map((_, i) => ({
       id: i,
-      x: Math.random() * 100,
-      size: Math.random() * 2.8 + 1.2,
-      duration: Math.random() * 14 + 16,
-      delay: Math.random() * 6,
+      x: (i * 9.7 + 5) % 96,
+      size: (i % 3) + 1.8,
+      duration: 18 + (i % 5) * 3,
+      delay: -(i * 2.4),
       color: i % 2 === 0 ? 'var(--color-accent)' : 'var(--color-accent-2)',
     }))
   );
 
   return (
-    <div className="fixed inset-0 z-[-1] overflow-hidden pointer-events-none" style={{ contain: 'paint' }} aria-hidden="true">
+    <div className="fixed inset-0 z-[-1] overflow-hidden pointer-events-none" style={{ contain: 'strict', transform: 'translateZ(0)' }} aria-hidden="true">
       {particles.map((p) => (
-        <motion.div
+        <span
           key={p.id}
-          className="absolute rounded-full"
+          className="absolute rounded-full animate-particle-rise"
           style={{
             left: `${p.x}%`,
             bottom: '-4%',
             width: p.size,
             height: p.size,
             background: p.color,
-            willChange: 'transform, opacity',
-          }}
-          animate={{
-            y: [0, -1100],
-            x: [0, (p.id % 2 === 0 ? 1 : -1) * 25, 0],
-            opacity: [0, 0.45, 0.45, 0],
-            scale: [0, 1, 1, 0],
-          }}
-          transition={{
-            duration: p.duration,
-            repeat: Infinity,
-            delay: p.delay,
-            ease: 'linear',
+            '--p-duration': `${p.duration}s`,
+            '--p-delay': `${p.delay}s`,
           }}
         />
       ))}
@@ -475,54 +461,29 @@ function FloatingParticles() {
 
 function AnimatedBackground() {
   return (
-    <div className="fixed inset-0 z-[-2] overflow-hidden pointer-events-none" style={{ contain: 'paint' }} aria-hidden="true">
-      {/* 1. Primary Central Overhead Stage Spotlight */}
-      <motion.div
-        animate={{ scale: [1, 1.08, 0.96, 1], opacity: [0.85, 1, 0.85] }}
-        transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute -top-[12%] left-1/2 -translate-x-1/2 w-[70vw] sm:w-[90vw] max-w-[1000px] h-[70vw] sm:h-[90vw] max-h-[1000px] rounded-full pointer-events-none"
-        style={{
-          background: 'radial-gradient(circle at 50% 50%, rgba(244, 63, 94, 0.22) 0%, rgba(255, 107, 107, 0.16) 32%, rgba(251, 146, 60, 0.08) 55%, transparent 75%)',
-          filter: 'blur(100px)',
-          willChange: 'transform, opacity',
-        }}
-      />
-      {/* 2. Stage Left Rim Spotlight */}
-      <motion.div
-        animate={{ x: [0, 60, -30, 0], y: [0, -40, 30, 0], scale: [1, 1.12, 0.94, 1] }}
-        transition={{ duration: 24, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute top-[8%] -left-[18%] w-[65vw] max-w-[800px] h-[65vw] max-h-[800px] rounded-full pointer-events-none"
-        style={{
-          background: 'radial-gradient(circle, rgba(225, 29, 72, 0.17) 0%, rgba(244, 63, 94, 0.09) 42%, transparent 70%)',
-          filter: 'blur(120px)',
-          willChange: 'transform',
-        }}
-      />
-      {/* 3. Stage Right Fill Spotlight */}
-      <motion.div
-        animate={{ x: [0, -50, 30, 0], y: [0, 50, -25, 0], scale: [1, 0.92, 1.10, 1] }}
-        transition={{ duration: 28, repeat: Infinity, ease: 'easeInOut', delay: 4 }}
-        className="absolute top-[32%] -right-[18%] w-[70vw] max-w-[850px] h-[70vw] max-h-[850px] rounded-full pointer-events-none"
-        style={{
-          background: 'radial-gradient(circle, rgba(255, 107, 107, 0.19) 0%, rgba(251, 113, 133, 0.10) 40%, rgba(251, 146, 60, 0.05) 60%, transparent 75%)',
-          filter: 'blur(120px)',
-          willChange: 'transform',
-        }}
-      />
-      {/* 4. Stage Floor Wash */}
-      <motion.div
-        animate={{ x: [0, 40, -30, 0], y: [0, -30, 35, 0], rotate: [0, 90, 180, 360] }}
-        transition={{ duration: 32, repeat: Infinity, ease: 'easeInOut', delay: 8 }}
-        className="absolute bottom-[6%] left-[12%] w-[60vw] max-w-[750px] h-[60vw] max-h-[750px] rounded-full pointer-events-none"
-        style={{
-          background: 'radial-gradient(circle, rgba(244, 63, 94, 0.15) 0%, rgba(255, 107, 107, 0.08) 45%, transparent 70%)',
-          filter: 'blur(110px)',
-          willChange: 'transform',
-        }}
-      />
-      {/* 5. Dot-Grid Architectural Matrix */}
+    <div className="fixed inset-0 z-[-2] overflow-hidden pointer-events-none" style={{ contain: 'strict', transform: 'translateZ(0)' }} aria-hidden="true">
+      {/* GPU-composited pre-feathered radial mesh glows (no runtime filter:blur repaints) */}
       <div
-        className="absolute inset-0 opacity-[0.05] pointer-events-none"
+        className="animate-aurora absolute -top-[18%] left-1/2 -translate-x-1/2 w-[75vw] max-w-[960px] h-[75vw] max-h-[960px] rounded-full pointer-events-none"
+        style={{
+          background: 'radial-gradient(circle at 50% 50%, rgba(244, 63, 94, 0.14) 0%, rgba(255, 107, 107, 0.08) 38%, transparent 72%)',
+        }}
+      />
+      <div
+        className="animate-aurora-reverse absolute top-[14%] -left-[16%] w-[60vw] max-w-[780px] h-[60vw] max-h-[780px] rounded-full pointer-events-none"
+        style={{
+          background: 'radial-gradient(circle, rgba(225, 29, 72, 0.10) 0%, rgba(244, 63, 94, 0.04) 45%, transparent 72%)',
+        }}
+      />
+      <div
+        className="animate-aurora absolute top-[38%] -right-[16%] w-[65vw] max-w-[820px] h-[65vw] max-h-[820px] rounded-full pointer-events-none"
+        style={{
+          background: 'radial-gradient(circle, rgba(255, 107, 107, 0.11) 0%, rgba(251, 146, 60, 0.04) 48%, transparent 72%)',
+        }}
+      />
+      {/* Dot-Grid Architectural Matrix */}
+      <div
+        className="absolute inset-0 opacity-[0.045] pointer-events-none"
         style={{
           backgroundImage: 'radial-gradient(circle, #f43f5e 1px, transparent 1px)',
           backgroundSize: '46px 46px',
@@ -534,16 +495,15 @@ function AnimatedBackground() {
 
 function ScrollProgress() {
   const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
+  const scaleX = useSpring(scrollYProgress, { stiffness: 160, damping: 28, restDelta: 0.001 });
 
   return (
     <motion.div
       className="fixed top-0 left-0 right-0 h-[3px] z-[100] origin-left pointer-events-none"
       style={{
         scaleX,
-        backgroundImage: 'linear-gradient(90deg, #f43f5e, #ff6b6b, #fb923c, #f43f5e)',
-        backgroundSize: '300% 100%',
-        animation: 'gradient-shift 3s linear infinite',
+        backgroundImage: 'linear-gradient(90deg, #f43f5e, #ff6b6b, #fb923c)',
+        transform: 'translateZ(0)',
       }}
     />
   );
@@ -651,6 +611,14 @@ function MagneticButton({ href, children, variant = 'primary', onClick, ...props
 // =====================================================================
 // 5. NAVBAR
 // =====================================================================
+const NAV_LINKS = [
+  { name: 'About', href: '#about' },
+  { name: 'Skills', href: '#skills' },
+  { name: 'Projects', href: '#projects' },
+  { name: 'Experience', href: '#experience' },
+  { name: 'Contact', href: '#contact' },
+];
+
 function Navbar({ theme, toggleTheme }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -658,20 +626,12 @@ function Navbar({ theme, toggleTheme }) {
   const { scrollY } = useScroll();
   const lenis = useLenis();
 
-  const navLinks = [
-    { name: 'About', href: '#about' },
-    { name: 'Skills', href: '#skills' },
-    { name: 'Projects', href: '#projects' },
-    { name: 'Experience', href: '#experience' },
-    { name: 'Contact', href: '#contact' },
-  ];
-
   useMotionValueEvent(scrollY, 'change', (latest) => {
     setIsScrolled(latest > 50);
   });
 
   useEffect(() => {
-    const sections = navLinks.map(l => l.href.slice(1));
+    const sections = NAV_LINKS.map((l) => l.href.slice(1));
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach(entry => {
@@ -711,7 +671,7 @@ function Navbar({ theme, toggleTheme }) {
       initial={{ y: -80, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-[padding,background-color,box-shadow,border-color] duration-300 ${
         isScrolled
           ? 'py-3.5 glass-premium shadow-lg shadow-black/5 dark:shadow-black/30'
           : 'py-6 bg-transparent'
@@ -729,7 +689,7 @@ function Navbar({ theme, toggleTheme }) {
 
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-1">
-          {navLinks.map((link) => (
+          {NAV_LINKS.map((link) => (
             <a
               key={link.name}
               href={link.href}
@@ -799,7 +759,7 @@ function Navbar({ theme, toggleTheme }) {
             exit={{ opacity: 0, height: 0 }}
             className="md:hidden glass-premium border-b border-[var(--color-border)] px-6 py-5 flex flex-col gap-3"
           >
-            {navLinks.map((link) => (
+            {NAV_LINKS.map((link) => (
               <a
                 key={link.name}
                 href={link.href}
@@ -1145,6 +1105,9 @@ function HeroPortraitCard({ scrollYProgress, onContactClick }) {
               <motion.img
                 src={`${import.meta.env.BASE_URL}profile.jpg`}
                 alt="Vishnu V - Full-Stack Developer"
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
                 style={{ x: imgShiftX, y: imgShiftY, scale: 1.07 }}
                 className="portal-img w-full h-full object-cover object-top filter contrast-[1.04] brightness-[1.01]"
                 onError={(e) => {
@@ -1404,6 +1367,7 @@ function Hero() {
 function About() {
   const [activeTierIdx, setActiveTierIdx] = useState(0);
   const [copied, setCopied] = useState(false);
+  const lenis = useLenis();
   const activeTier = ARCHITECTURE_TIERS[activeTierIdx];
 
   const handleCopyStack = () => {
@@ -1691,6 +1655,14 @@ Status: Open for Full-Stack Developer Opportunities`;
             <div className="pt-4 border-t border-[var(--color-border)]/70 flex items-center gap-3 relative z-10">
               <a
                 href="#projects"
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (lenis) {
+                    lenis.scrollTo('#projects', { offset: -60, duration: 1.15 });
+                  } else {
+                    document.querySelector('#projects')?.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}
                 className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-xs uppercase tracking-wider text-white shadow-md active:scale-[0.98] transition-all cursor-pointer"
                 style={{
                   background: 'linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%)',
@@ -1981,6 +1953,7 @@ function Projects() {
                   transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
                   className="w-full h-full object-cover"
                   loading="lazy"
+                  decoding="async"
                 />
               </AnimatePresence>
               <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/20 to-transparent lg:from-transparent lg:via-transparent lg:to-[var(--color-bg-surface)]/30 dark:lg:to-[#0c0f15]/40 pointer-events-none" />
@@ -2630,13 +2603,32 @@ function Footer() {
 // =====================================================================
 // 13. MAIN APP (SINGLE-PAGE ALL-IN-ONE ARCHITECTURE)
 // =====================================================================
+function LenisScrollSync() {
+  useLenis(() => {
+    ScrollTrigger.update();
+  });
+  return null;
+}
+
 export default function App() {
+  const lenisRef = useRef(null);
   const [theme, setTheme] = useState(() => {
     if (typeof window !== 'undefined') {
       return localStorage.getItem('portfolio-theme') || 'light';
     }
     return 'light';
   });
+
+  useEffect(() => {
+    function updateLenis(time) {
+      lenisRef.current?.lenis?.raf(time * 1000);
+    }
+    gsap.ticker.add(updateLenis);
+    gsap.ticker.lagSmoothing(0);
+    return () => {
+      gsap.ticker.remove(updateLenis);
+    };
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -2655,39 +2647,44 @@ export default function App() {
   };
 
   return (
-    <ReactLenis
-      root
-      options={{
-        lerp: 0.08,
-        duration: 1.2,
-        smoothWheel: true,
-        wheelMultiplier: 1.0,
-        touchMultiplier: 1.6,
-        infinite: false,
-      }}
-    >
-      <div className="relative w-full overflow-x-hidden min-h-screen bg-[var(--color-bg-base)] text-[var(--color-text-main)] transition-colors duration-300">
-        <ScrollProgress />
-        <AnimatedBackground />
-        <FloatingParticles />
-        <Navbar theme={theme} toggleTheme={toggleTheme} />
+    <MotionConfig reducedMotion="user">
+      <ReactLenis
+        root
+        ref={lenisRef}
+        autoRaf={false}
+        options={{
+          autoRaf: false,
+          lerp: 0.09,
+          smoothWheel: true,
+          wheelMultiplier: 0.95,
+          syncTouch: false,
+          infinite: false,
+        }}
+      >
+        <LenisScrollSync />
+        <div className="relative w-full overflow-x-clip min-h-screen bg-[var(--color-bg-base)] text-[var(--color-text-main)] transition-colors duration-300">
+          <ScrollProgress />
+          <AnimatedBackground />
+          <FloatingParticles />
+          <Navbar theme={theme} toggleTheme={toggleTheme} />
 
-        <main>
-          <Hero />
-          <SectionDivider />
-          <About />
-          <SectionDivider />
-          <Skills />
-          <SectionDivider />
-          <Projects />
-          <SectionDivider />
-          <Experience />
-          <SectionDivider />
-          <Contact />
-        </main>
+          <main>
+            <Hero />
+            <SectionDivider />
+            <About />
+            <SectionDivider />
+            <Skills />
+            <SectionDivider />
+            <Projects />
+            <SectionDivider />
+            <Experience />
+            <SectionDivider />
+            <Contact />
+          </main>
 
-        <Footer />
-      </div>
-    </ReactLenis>
+          <Footer />
+        </div>
+      </ReactLenis>
+    </MotionConfig>
   );
 }

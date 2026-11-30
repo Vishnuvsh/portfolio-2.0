@@ -55,21 +55,23 @@
 @layer utilities {
   .glass {
     background: var(--color-glass);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
     border: 1px solid var(--color-glass-border);
     box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+    transform: translateZ(0);
   }
 
   .glass-premium {
     background: var(--color-glass);
-    backdrop-filter: blur(40px) saturate(200%);
-    -webkit-backdrop-filter: blur(40px) saturate(200%);
+    backdrop-filter: blur(18px) saturate(165%);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
     border: 1px solid var(--color-glass-border);
     box-shadow: 
       0 0 0 1px rgba(255, 255, 255, 0.6),
       0 10px 25px -5px rgba(15, 23, 42, 0.06),
       0 4px 6px -2px rgba(15, 23, 42, 0.02);
+    transform: translateZ(0);
   }
 
   .glass-dark {
@@ -149,7 +151,8 @@
 
 html {
   /* Let Lenis handle smooth scroll without native browser interpolation conflicts */
-  overflow-x: hidden;
+  overflow-x: clip;
+  overscroll-behavior-y: none;
 }
 
 * {
@@ -162,8 +165,8 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.5s ease, color 0.3s ease;
-  overflow-x: hidden;
+  transition: background-color 0.4s ease, color 0.3s ease;
+  overflow-x: clip;
   position: relative;
 }
 
@@ -229,21 +232,26 @@ body {
 }
 
 @keyframes aurora {
-  0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
-  25% { transform: translate(30px, -50px) rotate(45deg) scale(1.1); }
-  50% { transform: translate(-20px, 20px) rotate(90deg) scale(0.95); }
-  75% { transform: translate(40px, 10px) rotate(135deg) scale(1.05); }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(32px, -28px, 0) scale(1.06); }
+  66% { transform: translate3d(-24px, 22px, 0) scale(0.96); }
+}
+
+@keyframes aurora-reverse {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(-32px, 26px, 0) scale(0.95); }
+  66% { transform: translate3d(26px, -24px, 0) scale(1.05); }
 }
 
 @keyframes particle-float {
-  0%, 100% { 
-    transform: translateY(0) translateX(0) scale(1);
+  0% { 
+    transform: translate3d(0, 0, 0) scale(0.4);
     opacity: 0;
   }
-  10% { opacity: 1; }
-  90% { opacity: 1; }
+  15% { opacity: 0.45; }
+  85% { opacity: 0.45; }
   100% { 
-    transform: translateY(-100vh) translateX(20px) scale(0);
+    transform: translate3d(18px, -105vh, 0) scale(0.2);
     opacity: 0;
   }
 }

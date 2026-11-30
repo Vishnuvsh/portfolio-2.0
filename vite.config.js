@@ -9,4 +9,39 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'motion-vendor',
+              test: /node_modules[\\/]framer-motion/,
+              priority: 3,
+            },
+            {
+              name: 'gsap-vendor',
+              test: /node_modules[\\/](gsap|@gsap)/,
+              priority: 3,
+            },
+            {
+              name: 'lenis-vendor',
+              test: /node_modules[\\/]lenis/,
+              priority: 2,
+            },
+            {
+              name: 'react-vendor',
+              test: /node_modules[\\/](react|react-dom|scheduler)/,
+              priority: 2,
+            },
+            {
+              name: 'icons-vendor',
+              test: /node_modules[\\/]lucide-react/,
+              priority: 2,
+            },
+          ],
+        },
+      },
+    },
+  },
 })
