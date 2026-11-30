@@ -625,8 +625,8 @@ function MagneticButton({ href, children, variant = 'primary', onClick, ...props
   };
 
   const cls = variant === 'primary'
-    ? 'relative flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-2)] text-white font-semibold shadow-lg shadow-[var(--color-accent)]/25 hover:shadow-xl hover:shadow-[var(--color-accent)]/50 hover:scale-[1.02] active:scale-[0.98] transition-all overflow-hidden group cursor-pointer text-sm sm:text-base'
-    : 'relative flex items-center gap-2.5 px-7 py-3.5 rounded-full border border-[var(--color-border)] bg-[var(--color-bg-surface)]/80 backdrop-blur-md text-[var(--color-text-main)] font-semibold hover:border-[var(--color-accent)]/50 hover:bg-[var(--color-accent)]/5 hover:scale-[1.02] active:scale-[0.98] transition-all overflow-hidden group cursor-pointer text-sm sm:text-base';
+    ? 'relative inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-2xl bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-2)] text-white font-semibold shadow-lg shadow-[var(--color-accent)]/25 hover:shadow-xl hover:shadow-[var(--color-accent)]/45 active:scale-[0.98] transition-all overflow-hidden group cursor-pointer text-sm sm:text-base'
+    : 'relative inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-2xl glass-premium border border-[var(--color-border)] text-[var(--color-text-main)] font-semibold hover:border-[var(--color-accent)]/50 hover:text-[var(--color-accent)] active:scale-[0.98] transition-all overflow-hidden group cursor-pointer text-sm sm:text-base';
 
   return (
     <motion.a
@@ -834,41 +834,78 @@ const HERO_FOCUS_STACKS = [
   'Ollama • OpenCV • Pandas',
 ];
 
-function HeroStatCard({ stat }) {
-  const mouseX = useMotionValue(-100);
-  const mouseY = useMotionValue(-100);
-  const spotlight = useMotionTemplate`radial-gradient(160px circle at ${mouseX}px ${mouseY}px, rgba(244, 63, 94, 0.16), transparent 75%)`;
+const HERO_METRICS = [
+  { value: '~1 Year', label: 'Experience', sub: 'CRM, POS & Healthcare' },
+  { value: '15+', label: 'Projects Built', sub: 'Production Apps' },
+  { value: '100%', label: 'Delivery', sub: 'Clean Architecture' },
+];
 
-  const handleMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
+function HeroTelemetryBar() {
+  const [hoveredIdx, setHoveredIdx] = useState(null);
+  const railRef = useRef(null);
+  const mouseX = useMotionValue(-150);
+  const mouseY = useMotionValue(-150);
+  const glowBeam = useMotionTemplate`radial-gradient(220px circle at ${mouseX}px ${mouseY}px, rgba(244, 63, 94, 0.16), transparent 75%)`;
+
+  const handleMouseMove = (e) => {
+    if (!railRef.current) return;
+    const rect = railRef.current.getBoundingClientRect();
     mouseX.set(e.clientX - rect.left);
     mouseY.set(e.clientY - rect.top);
   };
 
   return (
-    <motion.div
-      onMouseMove={handleMove}
-      onMouseLeave={() => { mouseX.set(-100); mouseY.set(-100); }}
-      whileHover={{ y: -4, scale: 1.02 }}
-      transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-      className="hero-stat-card relative p-3 sm:p-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-surface)]/85 backdrop-blur-md text-left hover:border-[var(--color-accent)]/40 transition-colors shadow-2xs overflow-hidden group"
+    <div
+      ref={railRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={() => {
+        setHoveredIdx(null);
+        mouseX.set(-150);
+        mouseY.set(-150);
+      }}
+      className="hero-anim relative w-full max-w-xl rounded-2xl p-[1px] overflow-hidden shadow-[0_12px_36px_-12px_rgba(15,23,42,0.08)] dark:shadow-[0_12px_36px_-12px_rgba(0,0,0,0.5)]"
     >
-      <motion.div
-        className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-        style={{ background: spotlight }}
-      />
-      <div className="relative z-10">
-        <div className="text-lg sm:text-2xl font-black text-gradient tracking-tight">
-          {stat.value}
-        </div>
-        <div className="text-[11px] sm:text-xs font-bold text-[var(--color-text-main)] mt-0.5">
-          {stat.label}
-        </div>
-        <div className="text-[10px] text-[var(--color-text-muted)] truncate hidden sm:block mt-0.5">
-          {stat.sub}
-        </div>
+      {/* Subtle Animated Conic Border Accent */}
+      <div className="absolute inset-0 conic-beam-border opacity-45 pointer-events-none" />
+      <div className="absolute inset-0 rounded-2xl border border-[var(--color-border)]/80 pointer-events-none" />
+
+      <div className="relative rounded-[15px] bg-[var(--color-bg-surface)]/85 backdrop-blur-xl grid grid-cols-3 divide-x divide-[var(--color-border)]/60 overflow-hidden">
+        {/* Cursor Spotlight Inside Rail */}
+        <motion.div
+          className="pointer-events-none absolute inset-0"
+          style={{ background: glowBeam }}
+        />
+
+        {HERO_METRICS.map((stat, i) => (
+          <div
+            key={stat.label}
+            onMouseEnter={() => setHoveredIdx(i)}
+            className="relative px-3 py-3 sm:px-5 sm:py-4 text-left cursor-default transition-colors"
+          >
+            {hoveredIdx === i && (
+              <motion.div
+                layoutId="hero-telemetry-pill"
+                transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                className="absolute inset-1 rounded-xl bg-[var(--color-accent)]/[0.06] border border-[var(--color-accent)]/20 pointer-events-none"
+              />
+            )}
+            <div className="relative z-10">
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-base sm:text-2xl font-black text-gradient tracking-tight">
+                  {stat.value}
+                </span>
+              </div>
+              <div className="text-[11px] sm:text-xs font-bold text-[var(--color-text-main)] mt-0.5 truncate">
+                {stat.label}
+              </div>
+              <div className="text-[10px] font-mono text-[var(--color-text-muted)] truncate hidden sm:block mt-0.5">
+                {stat.sub}
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -1189,10 +1226,22 @@ function HeroPortraitCard({ scrollYProgress, onContactClick }) {
 
 function Hero() {
   const heroRef = useRef(null);
+  const leftScopeRef = useRef(null);
   const lenis = useLenis();
   const [emailCopied, setEmailCopied] = useState(false);
 
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
+
+  useGSAP(() => {
+    gsap.from('.hero-anim', {
+      y: 22,
+      opacity: 0,
+      duration: 0.75,
+      stagger: 0.09,
+      ease: 'power3.out',
+      clearProps: 'transform',
+    });
+  }, { scope: leftScopeRef });
 
   const handleScrollTo = (target) => {
     if (lenis) {
@@ -1225,16 +1274,11 @@ function Hero() {
       <div className="container mx-auto max-w-6xl relative z-10 my-auto py-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
 
-          {/* Left Column: Clean Editorial Identity + Bento Highlights */}
-          <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left">
+          {/* Left Column: Clean Editorial Identity + Unified Telemetry Rail */}
+          <div ref={leftScopeRef} className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left">
 
             {/* Compact Role Eyebrow Bar */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45 }}
-              className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-bg-surface)]/85 backdrop-blur-md shadow-2xs mb-6"
-            >
+            <div className="hero-anim inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-bg-surface)]/85 backdrop-blur-md shadow-2xs mb-6">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
@@ -1242,45 +1286,30 @@ function Hero() {
               <span className="text-xs font-mono font-semibold text-[var(--color-text-muted)]">
                 <RoleMorpher roles={ROLES} className="text-[var(--color-accent)]" />
               </span>
-            </motion.div>
+            </div>
 
             {/* Editorial Display Headline */}
-            <motion.h1
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.08 }}
-              className="text-4xl sm:text-5xl md:text-6xl xl:text-[4.25rem] font-black tracking-tight leading-[1.06] text-[var(--color-text-main)] mb-5"
-            >
+            <h1 className="hero-anim text-4xl sm:text-5xl md:text-6xl xl:text-[4.25rem] font-black tracking-tight leading-[1.06] text-[var(--color-text-main)] mb-5">
               Building reliable web products with{' '}
               <span className="text-gradient">Vishnu V</span>
               <span className="text-[var(--color-accent)]">.</span>
-            </motion.h1>
+            </h1>
 
             {/* Focused Summary */}
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.16 }}
-              className="text-base sm:text-lg text-[var(--color-text-muted)] max-w-xl leading-relaxed mb-8 font-normal"
-            >
+            <p className="hero-anim text-base sm:text-lg text-[var(--color-text-muted)] max-w-xl leading-relaxed mb-8 font-normal">
               Full-Stack Developer crafting resilient{' '}
-              <span className="text-[var(--color-text-main)] font-semibold">Python</span>,{' '}
-              <span className="text-[var(--color-text-main)] font-semibold">Django</span> &amp;{' '}
-              <span className="text-[var(--color-text-main)] font-semibold">FastAPI</span> backends
+              <span className="text-[var(--color-text-main)] font-semibold border-b border-[var(--color-accent)]/35">Python</span>,{' '}
+              <span className="text-[var(--color-text-main)] font-semibold border-b border-[var(--color-accent)]/35">Django</span> &amp;{' '}
+              <span className="text-[var(--color-text-main)] font-semibold border-b border-[var(--color-accent)]/35">FastAPI</span> backends
               paired with modern{' '}
-              <span className="text-[var(--color-text-main)] font-semibold">React</span> interfaces.
-            </motion.p>
+              <span className="text-[var(--color-text-main)] font-semibold border-b border-[var(--color-accent-2)]/40">React</span> interfaces.
+            </p>
 
-            {/* Primary CTAs & Social Row */}
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.24 }}
-              className="flex flex-wrap items-center justify-center lg:justify-start gap-3 mb-9 w-full"
-            >
+            {/* Sleek Action Command Bar + Unified Social Capsule */}
+            <div className="hero-anim flex flex-wrap items-center justify-center lg:justify-start gap-3 mb-9 w-full">
               <MagneticButton href="#projects" variant="primary">
-                Explore Work
-                <ArrowRight size={17} />
+                <span>Explore Work</span>
+                <ArrowRight size={17} className="transition-transform duration-200 group-hover:translate-x-1" />
               </MagneticButton>
               <MagneticButton
                 href="https://resilient-genie-df3d71.netlify.app/VishnuV%20-%20Python%20Developer.pdf"
@@ -1288,65 +1317,56 @@ function Hero() {
                 rel="noopener noreferrer"
                 variant="secondary"
               >
-                Download CV
-                <Download size={16} />
+                <Download size={16} className="transition-transform duration-200 group-hover:translate-y-0.5" />
+                <span>Download CV</span>
               </MagneticButton>
 
-              {/* Social Dock */}
-              <div className="flex items-center gap-2 sm:ml-1">
+              {/* Unified Glass Social Capsule */}
+              <div className="inline-flex items-center p-1 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-surface)]/80 backdrop-blur-md shadow-2xs gap-0.5">
                 {HERO_SOCIALS.map((social) => {
                   if (social.label === 'Email') {
                     return (
-                      <button
+                      <motion.button
                         key={social.label}
+                        whileHover={{ scale: 1.08 }}
+                        whileTap={{ scale: 0.94 }}
                         onClick={handleCopyEmail}
                         title={emailCopied ? 'Email Copied!' : 'Copy Email (vishnuvsh44@gmail.com)'}
                         aria-label="Copy Email Address"
-                        className="relative flex items-center justify-center w-11 h-11 rounded-full border border-[var(--color-border)] bg-[var(--color-bg-surface)]/85 text-[var(--color-text-muted)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/40 hover:bg-[var(--color-accent)]/10 transition-all duration-200 cursor-pointer shadow-2xs"
+                        className="relative flex items-center justify-center w-9 h-9 rounded-xl text-[var(--color-text-muted)] hover:text-[var(--color-accent)] hover:bg-[var(--color-accent)]/10 transition-colors cursor-pointer"
                       >
                         {emailCopied ? <Check size={16} className="text-emerald-500" /> : <social.icon size={16} />}
                         {emailCopied && (
-                          <span className="absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-mono whitespace-nowrap shadow-md">
+                          <span className="absolute -top-9 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-mono whitespace-nowrap shadow-md">
                             COPIED!
                           </span>
                         )}
-                      </button>
+                      </motion.button>
                     );
                   }
                   return (
-                    <a
+                    <motion.a
                       key={social.label}
+                      whileHover={{ scale: 1.08 }}
+                      whileTap={{ scale: 0.94 }}
                       href={social.href}
                       target={social.href.startsWith('http') ? '_blank' : undefined}
                       rel={social.href.startsWith('http') ? 'noopener noreferrer' : undefined}
                       aria-label={social.label}
-                      className="flex items-center justify-center w-11 h-11 rounded-full border border-[var(--color-border)] bg-[var(--color-bg-surface)]/85 text-[var(--color-text-muted)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/40 hover:bg-[var(--color-accent)]/10 transition-all duration-200 cursor-pointer shadow-2xs"
+                      className="flex items-center justify-center w-9 h-9 rounded-xl text-[var(--color-text-muted)] hover:text-[var(--color-accent)] hover:bg-[var(--color-accent)]/10 transition-colors cursor-pointer"
                     >
                       <social.icon size={16} />
-                    </a>
+                    </motion.a>
                   );
                 })}
               </div>
-            </motion.div>
+            </div>
 
-            {/* 3-Card Bento Metric Strip */}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.32 }}
-              className="w-full max-w-xl grid grid-cols-3 gap-2.5 sm:gap-3.5"
-            >
-              {[
-                { value: '~1 Year', label: 'Experience', sub: 'CRM, POS & Healthcare' },
-                { value: '15+', label: 'Projects Built', sub: 'Production Apps' },
-                { value: '100%', label: 'Delivery', sub: 'Clean Architecture' },
-              ].map((stat, i) => (
-                <HeroStatCard key={i} stat={stat} />
-              ))}
-            </motion.div>
+            {/* Unified Glass Telemetry Bar (Replaces 3 Static Boxes) */}
+            <HeroTelemetryBar />
           </div>
 
-          {/* Right Column: Bento Profile Card */}
+          {/* Right Column: Orbital Liquid-Morphing Portal */}
           <div className="lg:col-span-5">
             <HeroPortraitCard
               scrollYProgress={scrollYProgress}
@@ -1357,15 +1377,21 @@ function Hero() {
         </div>
       </div>
 
-      {/* Minimal Scroll Cue */}
+      {/* Minimal Kinetic Scroll Cue */}
       <div className="relative z-10 flex justify-center pt-4">
         <button
           type="button"
           onClick={() => handleScrollTo('#about')}
-          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-mono font-semibold tracking-wider uppercase text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors cursor-pointer"
+          className="group inline-flex flex-col items-center gap-1.5 text-[10px] font-mono font-semibold tracking-[0.2em] uppercase text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors cursor-pointer"
         >
-          <span>Scroll to explore</span>
-          <ChevronDown size={14} className="animate-bounce" />
+          <span>Scroll</span>
+          <span className="w-5 h-8 rounded-full border border-[var(--color-border)] group-hover:border-[var(--color-accent)]/50 flex justify-center pt-1.5 transition-colors">
+            <motion.span
+              animate={{ y: [0, 9, 0], opacity: [1, 0.35, 1] }}
+              transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+              className="w-1 h-1.5 rounded-full bg-[var(--color-accent)]"
+            />
+          </span>
         </button>
       </div>
     </section>
