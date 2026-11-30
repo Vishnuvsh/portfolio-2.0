@@ -872,9 +872,16 @@ function HeroStatCard({ stat }) {
   );
 }
 
+const ORBIT_NODES = [
+  { icon: Code2, color: '#f43f5e', label: 'Frontend & Python', pos: 'top-0 left-1/2 -translate-x-1/2 -translate-y-1/2' },
+  { icon: Server, color: '#ff6b6b', label: 'Django & FastAPI', pos: 'top-1/2 right-0 translate-x-1/2 -translate-y-1/2' },
+  { icon: Database, color: '#10b981', label: 'MySQL & PostgreSQL', pos: 'bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2' },
+  { icon: Cpu, color: '#fb923c', label: 'AI & Automation', pos: 'top-1/2 left-0 -translate-x-1/2 -translate-y-1/2' },
+];
+
 function HeroPortraitCard({ scrollYProgress, onContactClick }) {
   const scopeRef = useRef(null);
-  const cardRef = useRef(null);
+  const stageRef = useRef(null);
   const [focusIdx, setFocusIdx] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
 
@@ -886,17 +893,16 @@ function HeroPortraitCard({ scrollYProgress, onContactClick }) {
   const springProgress = useSpring(scrollYProgress, { stiffness: 85, damping: 24, restDelta: 0.001 });
   const portraitY = useTransform(springProgress, [0, 1], [0, 48]);
 
-  const mouseRotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [9, -9]), { stiffness: 200, damping: 24 });
-  const mouseRotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-9, 9]), { stiffness: 200, damping: 24 });
+  const mouseRotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [10, -10]), { stiffness: 190, damping: 24 });
+  const mouseRotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-10, 10]), { stiffness: 190, damping: 24 });
 
-  const imgShiftX = useSpring(useTransform(mouseX, [-0.5, 0.5], [10, -10]), { stiffness: 180, damping: 25 });
-  const imgShiftY = useSpring(useTransform(mouseY, [-0.5, 0.5], [10, -10]), { stiffness: 180, damping: 25 });
+  const imgShiftX = useSpring(useTransform(mouseX, [-0.5, 0.5], [12, -12]), { stiffness: 180, damping: 25 });
+  const imgShiftY = useSpring(useTransform(mouseY, [-0.5, 0.5], [12, -12]), { stiffness: 180, damping: 25 });
 
   const smoothGlareX = useSpring(glareX, { stiffness: 220, damping: 28 });
   const smoothGlareY = useSpring(glareY, { stiffness: 220, damping: 28 });
 
-  const specularGlare = useMotionTemplate`radial-gradient(240px circle at ${smoothGlareX}% ${smoothGlareY}%, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.06) 45%, transparent 72%)`;
-  const auraGlow = useMotionTemplate`radial-gradient(300px circle at ${smoothGlareX}% ${smoothGlareY}%, rgba(244, 63, 94, 0.22), rgba(255, 107, 107, 0.08) 50%, transparent 75%)`;
+  const holographicGlare = useMotionTemplate`radial-gradient(230px circle at ${smoothGlareX}% ${smoothGlareY}%, rgba(255, 255, 255, 0.34), rgba(244, 63, 94, 0.14) 45%, transparent 72%)`;
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -906,81 +912,79 @@ function HeroPortraitCard({ scrollYProgress, onContactClick }) {
   }, []);
 
   useGSAP(() => {
-    // Staggered card entrance choreography
-    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    tl.from('.hero-card-reveal', {
-      y: 26,
-      opacity: 0,
-      scale: 0.94,
-      duration: 0.85,
-    })
-      .from(
-        '.hero-card-img',
-        {
-          scale: 1.12,
-          duration: 1.1,
-          ease: 'power2.out',
-        },
-        '-=0.65'
-      )
-      .from(
-        '.hero-card-chrome, .hero-card-overlay, .hero-card-footer',
-        {
-          y: 12,
-          opacity: 0,
-          duration: 0.55,
-          stagger: 0.08,
-        },
-        '-=0.7'
-      );
+    // 1. Staggered portal entrance
+    const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    intro
+      .from('.portal-stage-enter', { scale: 0.86, opacity: 0, duration: 0.9 })
+      .from('.portal-img', { scale: 1.15, duration: 1.15, ease: 'power2.out' }, '-=0.7')
+      .from('.portal-dock', { y: 18, opacity: 0, duration: 0.6 }, '-=0.6')
+      .from('.orbit-node', { scale: 0, opacity: 0, stagger: 0.08, duration: 0.5, ease: 'back.out(1.7)' }, '-=0.5');
 
-    // Organic GSAP idle float (separate wrapper from Framer Motion 3D tilt)
+    // 2. Continuous liquid-morphing organic silhouette via GSAP
+    const morphShapes = [
+      '44% 56% 58% 42% / 46% 42% 58% 54%',
+      '58% 42% 44% 56% / 54% 56% 44% 46%',
+      '48% 52% 62% 38% / 40% 58% 42% 60%',
+      '39% 61% 48% 52% / 55% 43% 57% 45%',
+      '44% 56% 58% 42% / 46% 42% 58% 54%',
+    ];
+
+    const morphTl = gsap.timeline({ repeat: -1 });
+    morphShapes.slice(1).forEach((shape) => {
+      morphTl.to('.portal-morph', {
+        borderRadius: shape,
+        duration: 3.6,
+        ease: 'sine.inOut',
+      });
+    });
+
+    // 3. Organic idle vertical float (independent wrapper)
     gsap.to('.gsap-float-stage', {
       y: -9,
-      duration: 3.2,
+      duration: 3.4,
       repeat: -1,
       yoyo: true,
       ease: 'sine.inOut',
     });
 
-    // Dual ambient mesh orb motion
+    // 4. Dual ambient aura pulses
     gsap.to('.aura-orb-1', {
-      x: 24,
-      y: -18,
-      scale: 1.08,
+      x: 26,
+      y: -20,
+      scale: 1.1,
       duration: 5.5,
       repeat: -1,
       yoyo: true,
       ease: 'sine.inOut',
     });
     gsap.to('.aura-orb-2', {
-      x: -22,
-      y: 20,
-      scale: 0.94,
+      x: -24,
+      y: 22,
+      scale: 0.92,
       duration: 6.5,
       repeat: -1,
       yoyo: true,
       ease: 'sine.inOut',
     });
 
-    // Periodic diagonal glass sheen sweep
+    // 5. Periodic diagonal glass sheen sweep
     gsap.fromTo(
       '.portrait-sheen',
       { xPercent: -140, opacity: 0 },
       {
-        xPercent: 240,
+        xPercent: 250,
         opacity: 0.45,
         duration: 1.4,
         ease: 'power2.inOut',
         repeat: -1,
-        repeatDelay: 4.5,
+        repeatDelay: 4.2,
       }
     );
   }, { scope: scopeRef });
 
   const handleMouseMove = (e) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
+    if (!stageRef.current) return;
+    const rect = stageRef.current.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
     mouseX.set(px - 0.5);
@@ -1000,24 +1004,24 @@ function HeroPortraitCard({ scrollYProgress, onContactClick }) {
   return (
     <div
       ref={scopeRef}
-      className="relative w-full max-w-[380px] lg:max-w-[420px] mx-auto select-none"
+      className="relative flex flex-col items-center justify-center my-6 lg:my-0 mx-auto select-none"
       style={{ perspective: 1200 }}
     >
       {/* Dual GSAP Animated Ambient Mesh Orbs */}
       <div
-        className="aura-orb-1 absolute -top-8 -left-8 w-56 h-56 rounded-full pointer-events-none opacity-40 dark:opacity-30 blur-3xl"
+        className="aura-orb-1 absolute -top-6 -left-6 w-56 h-56 rounded-full pointer-events-none opacity-45 dark:opacity-30 blur-3xl"
         style={{ background: 'radial-gradient(circle, rgba(244, 63, 94, 0.35), transparent 70%)' }}
       />
       <div
-        className="aura-orb-2 absolute -bottom-8 -right-8 w-56 h-56 rounded-full pointer-events-none opacity-35 dark:opacity-25 blur-3xl"
-        style={{ background: 'radial-gradient(circle, rgba(251, 146, 60, 0.30), transparent 70%)' }}
+        className="aura-orb-2 absolute -bottom-6 -right-6 w-56 h-56 rounded-full pointer-events-none opacity-40 dark:opacity-25 blur-3xl"
+        style={{ background: 'radial-gradient(circle, rgba(251, 146, 60, 0.32), transparent 70%)' }}
       />
 
       {/* GSAP Float Layer */}
       <div className="gsap-float-stage">
-        {/* Framer Motion 3D Interactive Tilt Layer */}
+        {/* Framer Motion 3D Interactive Stage */}
         <motion.div
-          ref={cardRef}
+          ref={stageRef}
           onMouseEnter={() => setIsHovered(true)}
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
@@ -1027,97 +1031,118 @@ function HeroPortraitCard({ scrollYProgress, onContactClick }) {
             rotateY: mouseRotateY,
             transformStyle: 'preserve-3d',
           }}
-          className="hero-card-reveal relative z-10 rounded-[30px] p-[1.5px] shadow-[0_28px_70px_-18px_rgba(244,63,94,0.22)] dark:shadow-[0_28px_70px_-18px_rgba(0,0,0,0.75)] group"
+          className="portal-stage-enter relative w-[290px] h-[290px] sm:w-[360px] sm:h-[360px] lg:w-[400px] lg:h-[400px] flex items-center justify-center group"
         >
-          {/* Animated Conic Light Beam Ring Border */}
-          <div
-            className={`absolute inset-0 rounded-[30px] conic-beam-border transition-opacity duration-500 pointer-events-none ${
-              isHovered ? 'opacity-100' : 'opacity-55'
-            }`}
-          />
-          <div className="absolute inset-0 rounded-[30px] border border-[var(--color-border)]/80 pointer-events-none" />
-
-          {/* Main Card Surface */}
-          <div className="relative rounded-[28.5px] bg-[var(--color-bg-surface)]/95 backdrop-blur-xl p-3 sm:p-3.5 overflow-hidden">
-            {/* Cursor Interactive Glow */}
-            <motion.div
-              className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-              style={{ background: auraGlow }}
+          {/* Outer Rotating Precision SVG Gyroscope Ring */}
+          <svg
+            viewBox="0 0 400 400"
+            className="absolute inset-0 w-full h-full animate-spin-slow pointer-events-none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="gyro-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.85" />
+                <stop offset="50%" stopColor="#ff6b6b" stopOpacity="0.25" />
+                <stop offset="100%" stopColor="#fb923c" stopOpacity="0.85" />
+              </linearGradient>
+            </defs>
+            <circle
+              cx="200"
+              cy="200"
+              r="192"
+              fill="none"
+              stroke="url(#gyro-grad)"
+              strokeWidth="1.5"
+              strokeDasharray="68 24 14 24"
+              strokeLinecap="round"
             />
+          </svg>
 
-            {/* Top Chrome Strip */}
+          {/* Inner Counter-Rotating Dashed Halo Ring */}
+          <div className="absolute inset-4 rounded-full border border-dashed border-[var(--color-accent)]/30 animate-ring-ccw pointer-events-none" />
+
+          {/* Orbiting Satellite Tech Badges */}
+          <div className="absolute inset-1 animate-orbit pointer-events-none">
+            {ORBIT_NODES.map((node, i) => {
+              const Icon = node.icon;
+              return (
+                <div key={i} className={`orbit-node absolute ${node.pos}`}>
+                  <div className="animate-orbit-reverse">
+                    <div
+                      title={node.label}
+                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-full glass-premium border border-white/80 dark:border-white/15 shadow-lg flex items-center justify-center backdrop-blur-xl transition-transform duration-300 group-hover:scale-110"
+                      style={{ color: node.color }}
+                    >
+                      <Icon size={16} />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Top-Right Compact Status Pill */}
+          <div
+            className="absolute top-3 right-3 sm:top-4 sm:right-5 z-30"
+            style={{ transform: 'translateZ(26px)' }}
+          >
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full glass-premium border border-emerald-500/25 shadow-md text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400 backdrop-blur-xl">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              AVAILABLE
+            </span>
+          </div>
+
+          {/* Central Liquid-Morphing Portal Portrait */}
+          <div
+            className="portal-morph relative w-[210px] h-[210px] sm:w-[270px] sm:h-[270px] lg:w-[300px] lg:h-[300px] p-[3px] shadow-[0_24px_65px_-14px_rgba(244,63,94,0.38)] transition-shadow duration-500 group-hover:shadow-[0_30px_80px_-12px_rgba(244,63,94,0.5)]"
+            style={{
+              borderRadius: '44% 56% 58% 42% / 46% 42% 58% 54%',
+              background: 'linear-gradient(135deg, #f43f5e 0%, #ff6b6b 50%, #fb923c 100%)',
+              transform: 'translateZ(14px)',
+            }}
+          >
             <div
-              className="hero-card-chrome relative z-10 flex items-center justify-between px-2.5 pb-2.5 mb-2.5 border-b border-[var(--color-border)]/60"
-              style={{ transform: 'translateZ(16px)' }}
+              className="portal-morph relative w-full h-full overflow-hidden bg-[var(--color-bg-surface)]"
+              style={{ borderRadius: '44% 56% 58% 42% / 46% 42% 58% 54%' }}
             >
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[var(--color-accent)] shadow-[0_0_8px_var(--color-accent)]" />
-                <span className="text-[11px] font-mono font-semibold text-[var(--color-text-muted)] tracking-wide">
-                  vishnu_v.dev
-                </span>
-              </div>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                AVAILABLE
-              </span>
-            </div>
-
-            {/* Portrait Viewport with 3D Depth & Specular Glare */}
-            <div className="relative h-[300px] sm:h-[360px] lg:h-[390px] rounded-2xl overflow-hidden border border-[var(--color-border)]/60">
               <motion.img
                 src={`${import.meta.env.BASE_URL}profile.jpg`}
                 alt="Vishnu V - Full-Stack Developer"
-                style={{ x: imgShiftX, y: imgShiftY, scale: 1.06 }}
-                className="hero-card-img w-full h-full object-cover object-top filter contrast-[1.03] brightness-[1.01]"
+                style={{ x: imgShiftX, y: imgShiftY, scale: 1.07 }}
+                className="portal-img w-full h-full object-cover object-top filter contrast-[1.04] brightness-[1.01]"
                 onError={(e) => {
                   e.target.style.display = 'none';
                   e.target.parentElement.style.background = 'linear-gradient(135deg, #f43f5e 0%, #ff6b6b 50%, #fb923c 100%)';
                 }}
               />
 
-              {/* Diagonal Glass Sweep (GSAP) */}
+              {/* GSAP Diagonal Light Sweep */}
               <div
                 className="portrait-sheen pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12"
                 style={{
-                  background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.32), transparent)',
+                  background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.36), transparent)',
                 }}
               />
 
-              {/* Cursor Specular Glare (Framer Motion) */}
+              {/* Framer Motion Holographic Cursor Glare */}
               <motion.div
                 className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${
                   isHovered ? 'opacity-100' : 'opacity-0'
                 }`}
-                style={{ background: specularGlare }}
+                style={{ background: holographicGlare }}
               />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none" />
-
-              {/* Overlaid Identity Footer Floating in Z-Space */}
-              <div
-                className="hero-card-overlay absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2"
-                style={{ transform: 'translateZ(26px)' }}
-              >
-                <div>
-                  <div className="text-sm sm:text-base font-bold text-white leading-tight drop-shadow-xs">
-                    Vishnu V
-                  </div>
-                  <div className="flex items-center gap-1 text-[11px] text-white/85 font-medium mt-0.5">
-                    <MapPin size={11} className="text-[var(--color-accent-2)]" />
-                    <span>Kerala, India • IST</span>
-                  </div>
-                </div>
-                <span className="px-2.5 py-1 rounded-lg bg-white/15 backdrop-blur-md border border-white/25 text-[10px] font-mono font-semibold text-white shadow-sm">
-                  Full-Stack
-                </span>
-              </div>
+              {/* Subtle Bottom Vignette */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none" />
             </div>
+          </div>
 
-            {/* Bottom Interactive Card Footer with Kinetic Focus Rotator */}
-            <div
-              className="hero-card-footer relative z-10 flex items-center justify-between gap-2 px-2 pt-3 pb-0.5"
-              style={{ transform: 'translateZ(18px)' }}
-            >
+          {/* Bottom Floating Frosted Command Capsule */}
+          <div
+            className="portal-dock absolute -bottom-3 sm:-bottom-2 left-1/2 -translate-x-1/2 z-30 w-[265px] sm:w-[310px]"
+            style={{ transform: 'translateZ(34px)' }}
+          >
+            <div className="glass-premium rounded-2xl px-3.5 py-2.5 border border-white/80 dark:border-white/15 shadow-[0_16px_40px_-10px_rgba(15,23,42,0.2)] dark:shadow-[0_16px_40px_-10px_rgba(0,0,0,0.7)] flex items-center justify-between gap-2.5 backdrop-blur-xl">
               <button
                 type="button"
                 onClick={() => setFocusIdx((prev) => (prev + 1) % HERO_FOCUS_STACKS.length)}
@@ -1125,10 +1150,10 @@ function HeroPortraitCard({ scrollYProgress, onContactClick }) {
                 title="Click to cycle stack focus"
               >
                 <div className="text-[10px] font-mono uppercase tracking-wider text-[var(--color-text-muted)] flex items-center gap-1.5">
-                  <span className="w-1 h-1 rounded-full bg-[var(--color-accent)]" />
-                  <span>Focus</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse" />
+                  <span>Vishnu V • Focus</span>
                 </div>
-                <div className="relative h-5 overflow-hidden mt-0.5">
+                <div className="relative h-4 sm:h-5 overflow-hidden mt-0.5">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={HERO_FOCUS_STACKS[focusIdx]}
@@ -1136,7 +1161,7 @@ function HeroPortraitCard({ scrollYProgress, onContactClick }) {
                       animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
                       exit={{ y: -12, opacity: 0, filter: 'blur(3px)' }}
                       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                      className="text-xs sm:text-sm font-bold text-[var(--color-text-main)] group-hover/focus:text-[var(--color-accent)] transition-colors truncate"
+                      className="text-xs font-bold text-[var(--color-text-main)] group-hover/focus:text-[var(--color-accent)] transition-colors truncate"
                     >
                       {HERO_FOCUS_STACKS[focusIdx]}
                     </motion.div>
@@ -1147,9 +1172,9 @@ function HeroPortraitCard({ scrollYProgress, onContactClick }) {
               <motion.button
                 type="button"
                 onClick={onContactClick}
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.96 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.07] hover:bg-gradient-to-r hover:from-[var(--color-accent)] hover:to-[var(--color-accent-2)] hover:text-white border border-[var(--color-border)] hover:border-transparent text-xs font-semibold text-[var(--color-text-main)] transition-all duration-200 cursor-pointer flex-shrink-0 shadow-2xs group/hire"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-2)] text-white text-xs font-semibold shadow-md shadow-[var(--color-accent)]/30 hover:shadow-[var(--color-accent)]/50 transition-all cursor-pointer flex-shrink-0 group/hire"
               >
                 <span>Hire Me</span>
                 <ArrowRight size={13} className="transition-transform duration-200 group-hover/hire:translate-x-0.5" />
